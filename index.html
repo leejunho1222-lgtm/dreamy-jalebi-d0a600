@@ -125,7 +125,7 @@ section[hidden]{display:none}
 .luck b{display:flex;align-items:center;flex-wrap:wrap;gap:4px;color:var(--ink);font-size:17px;margin-top:4px}
 .luck .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid light-dark(#0002,#fff4)}
 .luck .dot+.dot{margin-left:-8px}.luck .dot:last-of-type{margin-right:4px}
-.hl{color:var(--red)}
+.hl{color:var(--red)}.who{color:var(--red)}
 .fld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}
 .fd{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
 .fd.best{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
@@ -215,7 +215,7 @@ select{cursor:pointer}select:disabled{opacity:.45;cursor:default}
 <nav class="links" aria-label="보기 선택"><a href="#today"><b aria-hidden="true">日</b>오늘의 운세</a><a href="#saju"><b aria-hidden="true">命</b>사주 풀이</a><a href="#tojeong"><b aria-hidden="true">卦</b>토정비결</a><a href="#gung"><b aria-hidden="true">合</b>궁합</a></nav>
 
 <section class="band" id="saju"><div class="wrap">
- <h2>사주 풀이</h2>
+ <h2><span class="who"></span>사주 풀이</h2>
  <p class="lead">여덟 글자의 오행 균형과 일간(나를 뜻하는 글자)의 성격, 10년 단위로 바뀌는 대운을 봅니다.</p>
  <div class="chartbox" id="chart"><p class="cap">만세력을 불러오는 중…</p></div>
  <div class="g2" id="sajuBody"></div>
@@ -225,14 +225,14 @@ select{cursor:pointer}select:disabled{opacity:.45;cursor:default}
 </div></section>
 
 <section class="band alt" id="today"><div class="wrap">
- <h2>오늘의 운세</h2>
+ <h2><span class="who"></span>오늘의 운세</h2>
  <p class="lead">그날의 일진(日辰)이 내 일간과 어떤 관계인지로 하루의 기운을 풉니다.</p>
  <div class="nav"><button class="btn" id="prev" type="button" aria-label="전날">◀</button><span class="dt" id="dlabel"></span><button class="btn" id="next" type="button" aria-label="다음날">▶</button><button class="btn" id="tdy" type="button">오늘</button></div>
  <div class="g2" id="todayBody"></div>
 </div></section>
 
 <section class="band" id="tojeong"><div class="wrap">
- <h2>토정비결</h2>
+ <h2><span class="who"></span>토정비결</h2>
  <p class="lead">음력 생년월일과 그 해의 나이·태세·월건·일진으로 상·중·하 세 괘를 뽑아 144괘 중 하나를 찾습니다.</p>
  <div class="nav"><label for="ty" class="dt" style="margin:0">신수 보는 해</label><select id="ty" style="width:auto;min-width:170px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select></div>
  <div class="g2" id="tjBody"></div>
@@ -477,7 +477,7 @@ function renderToday(){
  $('dlabel').textContent=`${y}년 ${m}월 ${d}일 (${WK[new Date(y,m-1,d).getDay()]})`;
  $('todayBody').innerHTML=`<div><div class="big">${tS(ts)}${tB(tb)}<div><div class="score">${cl(row[0])}<small>점</small></div><div class="note">${gzName(ts,tb)}일 · 나에게 ${g}</div></div></div>
  <p class="tip"><b>읽는 법</b> 두 글자는 <strong>오늘 날짜</strong>를 나타내요. 위 ${S[ts]}(${SK[ts]})는 <strong>${KN[sEl(ts)]}</strong> 기운, 아래 ${B[tb]}(${BK[tb]})는 <strong>${KN[BEL[tb]]}</strong> 기운이에요.<br>작은 글씨 ‘${SK[ts]} · ${EL[sEl(ts)]}’는 ‘글자 이름 · 기운’이에요. 목=나무, 화=불, 토=흙, 금=쇠, 수=물.<br>오늘 기운이 나(${S[ds]} ${SK[ds]} · ${KN[sEl(ds)]})와 어떻게 어울리는지(‘${g}’)를 보고 점수와 풀이를 정했어요.</p>
- <p class="kw">${row[5]}</p><p>${row[6]}</p>${extra.map(t=>'<p>'+t+'</p>').join('')}</div>
+ <p class="kw">${R.p.name?esc(R.p.name)+'님, ':''}${row[5]}</p><p>${row[6]}</p>${extra.map(t=>'<p>'+t+'</p>').join('')}</div>
  <div class="card"><h3>분야별 운</h3>${(()=>{const v=FLD.map((_,i)=>cl(row[i+1])),top=Math.max(...v);
   return`<p class="note">오늘 가장 좋은 분야는 <b class="hl">${FLD[v.indexOf(top)][0]}</b>${iyo(FLD[v.indexOf(top)][0])}.</p><div class="fld">${FLD.map(([n,h,c],i)=>{const [gt,gc]=grade(v[i]);
   return`<div class="fd${v[i]===top?' best':''}"><div class="fh"><span class="fi ${c}">${h}</span><span class="fn">${n}</span></div><div class="fv"><span class="fs">${v[i]}<small>점</small></span><span class="gd ${gc}">${gt}</span></div><div class="tr"><div class="fl ${c}" style="width:${v[i]}%"></div></div></div>`}).join('')}</div>`})()}
@@ -497,7 +497,7 @@ function renderTojeong(){
  <tr><td>중괘</td><td>${lu.m}월 월건수 ${wol} (${S[ms]}${B[mb]}) + ${days===30?'큰달 30':'작은달 29'}</td><td class="n">${wol+days} ÷ 6 → ${mid}</td></tr>
  <tr><td>하괘</td><td>생일 ${lu.d} + 일진수 ${iljin} (${S[il%10]}${B[il%12]})</td><td class="n">${lu.d+iljin} ÷ 3 → ${low}</td></tr></tbody></table>
  <p class="note">나머지가 0이면 각각 8, 6, 3으로 봅니다.</p></div>
- <div class="card"><h3>${T}년 총평</h3><p>${UP[up-1]}</p><p>${MID[mid-1]}</p><p>${LOW[low-1]}</p></div>`;
+ <div class="card"><h3>${R.p.name?esc(R.p.name)+'님의 ':''}${T}년 총평</h3><p>${UP[up-1]}</p><p>${MID[mid-1]}</p><p>${LOW[low-1]}</p></div>`;
  $('months').innerHTML=Array.from({length:12},(_,k)=>{const s=mod((ys%5)*2+2+k,10),b=mod(k+2,12),g=ten(ds,s),ch=mod(b-db,12)===6;
   return`<div class="mo"><h3>음력 ${k+1}월<span>${S[s]}${B[b]} · ${g}</span></h3><p>${MONTHLY[g]}</p>${ch?'<p class="x">일지와 충: 이동·변동수가 있습니다.</p>':''}</div>`}).join('')}
 
@@ -534,7 +534,7 @@ function person(s){
 
 function update(){
  const r=person('');if(!r)return;R=r;
- renderChart();renderSaju();renderToday();renderTojeong();update2()}
+ document.querySelectorAll('.who').forEach(e=>e.textContent=R.p.name?R.p.name+'님의 ':'');renderChart();renderSaju();renderToday();renderTojeong();update2()}
 function update2(){const r=person('2');if(!r)return;R2=r;renderGung()}
 
 function shift(n){const t=new Date(cur.y,cur.m-1,cur.d+n);cur={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};renderToday()}

@@ -1,6 +1,6 @@
 // 오늘운세 서비스 워커: 앱 파일과 만세력 라이브러리를 저장해 오프라인에서도 열리게 합니다.
 // 앱을 고친 뒤 배포할 때는 VERSION 숫자를 올려야 사용자 기기의 캐시가 새 버전으로 바뀝니다.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const APP = 'unse-app-' + VERSION;
 const RUNTIME = 'unse-runtime-' + VERSION;
 const LIB = 'https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.3/lunar.js';
